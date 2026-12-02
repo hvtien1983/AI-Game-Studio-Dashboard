@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Studio.Application\Studio.Application.csproj" />
+    <ProjectReference Include="..\Studio.Infrastructure\Studio.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <UserSecretsId>5eae13cf-08b3-42ea-874d-2cf2ec9f4895</UserSecretsId>
+  </PropertyGroup>
+
+</Project>
