@@ -36,3 +36,14 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Temporary AI Working Space
+.temp/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Local AI agent working files
+.ai-local/
