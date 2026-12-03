@@ -1,8 +1,70 @@
 # AI Game Studio Dashboard — CONTEXT
 
 > Tài liệu bàn giao ngữ cảnh để có thể tạm dừng và tiếp tục dự án ở phiên làm việc khác.
-> Cập nhật lần cuối: 2026-12-02  
+> Cập nhật lần cuối: 2026-12-03
 > Ngôn ngữ làm việc: Tiếng Việt
+
+## 0. Project Status (2026-12-03)
+
+- Foundation: **COMPLETED**.
+- Core Studio UI & Workflows — Phase 1: **ACCEPTED** (ACCEPTED WITH NON-BLOCKING FINDINGS, 2026-12-03).
+- Phase 1 Documentation: **UPDATED**.
+- Phase 1 Git Commit/Merge: **PENDING** (chờ người dùng phê duyệt).
+- Phase 2: **NOT STARTED**.
+
+### Technical Baseline (thực tế)
+
+- .NET 10; Solution `AI.GameStudio.slnx`.
+- Blazor Web App; InteractiveServer, `prerender:false`.
+- Fluent UI Blazor **5.1.0**; Fluent UI Blazor Icons **5.1.0**.
+- SQL Server / EF Core.
+- Kiến trúc: Domain / Application / Infrastructure / Web / Worker.
+- Tests: Studio.UnitTests / Studio.IntegrationTests (xUnit).
+
+### Completed Phase 1 Components
+
+Studio Shell Layout; Top Navigation Bar; Desktop Sidebar Expanded/Collapsed; Mobile Navigation Drawer; Dashboard 6 Empty-state Panels; Navigation 8 sections; Coming Soon Pages; Context Panel Host; Theme Selector; ThemeState; ShellState; Theme persistence; System theme watcher; Breakpoint watcher; Fluent 2 Design Tokens; Studio Component Layer; Responsive Layout; Accessibility Foundation; Development-only Component Preview.
+
+### Important Technical Decisions (đã kiểm chứng)
+
+- `FluentProviders` khai báo **standalone**, KHÔNG bọc Shell/Body.
+- Sidebar Expanded **240px**, Collapsed **48px**; Mobile breakpoint **< 768px**.
+- Navigation icons **20px**; Navigation controls tối thiểu **40px** (thiết kế hiện tại).
+- Theme Selector ở **cuối Sidebar**; Theme dropdown tùy biến thuộc **Studio Component Layer**.
+- Không chồng Mobile Drawer và Context Panel (mutual exclusion qua ShellState).
+- AppContext NavLink switch hỗ trợ query string + fragment matching.
+- CSS override phụ thuộc cấu trúc `FluentNavItem` và FAST shadow parts (`::part(control)`).
+- Không đưa Bootstrap trở lại; không tạo Design Token System thứ hai; không đổi phiên bản Fluent UI Blazor khi chưa phê duyệt.
+
+### Verification Baseline
+
+- Release Build: **0 Warning, 0 Error**.
+- Automated Tests: **17/17 PASS** (10 Unit, 7 Integration).
+- Manual Regression Tests: **59/59 PASS** (Theme 9/9, Mobile Drawer 14/14, Responsive 18/18, Accessibility 18/18; Desktop UI & Navigation 7/7 ghi nhận riêng).
+- Health Check: **Healthy**.
+- Browser Console: **PASS** trong môi trường `dotnet watch`.
+- Production Runtime: **NOT VERIFIED**.
+- Full WCAG 2.2 AA Compliance: **NOT CERTIFIED**.
+
+### Technical Debt Backlog (ghi nhận, chưa triển khai)
+
+- **TD-01:** Chuyển `Console.WriteLine` trong catch sang `ILogger`.
+- **TD-02:** Đánh giá lại CSS phụ thuộc DOM và FAST khi nâng Fluent UI.
+- **TD-03:** Bổ sung browser automation.
+- **TD-04:** Screen reader và accessibility audit chuyên sâu.
+- **TD-05:** Repository line-ending policy bằng `.gitattributes`.
+- **TD-06:** Production Runtime Verification.
+- F-03 `aria-current="false"` được chấp nhận (hợp lệ); không bắt buộc sửa.
+
+### Next Session
+
+1. Hoàn tất Git commit của Phase 1.
+2. Push feature branch sau khi người dùng phê duyệt.
+3. Review và merge vào main sau khi người dùng phê duyệt.
+4. Xác định Phase 2 scope dựa trên roadmap đã duyệt.
+5. Chỉ bắt đầu implementation Phase 2 khi có yêu cầu chính thức.
+
+> Không tự định nghĩa lại roadmap hoặc mở rộng phạm vi Phase 2.
 
 ## 1. Mục tiêu dự án
 
@@ -291,6 +353,6 @@ Không chạy migration Production. Không đụng database khác ngoài `AI_Gam
 - [x] Database connectivity test
 - [x] DI configuration
 - [ ] Git repository
-- [ ] Core Studio UI and workflows
+- [x] Core Studio UI and workflows (Phase 1 ACCEPTED 2026-12-03)
 - [ ] AI collaboration workspace
 - [ ] Cloud deployment

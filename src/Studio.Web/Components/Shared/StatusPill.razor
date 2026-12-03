@@ -1,0 +1,43 @@
+@* Studio primitive bọc Fluent. StatusPill: icon + nhãn + màu (không chỉ dựa vào màu). *@
+
+<FluentBadge Appearance="@ToAppearance(Variant)" Shape="BadgeShape.Rounded">
+    <span class="studio-status-pill">
+        <StudioIcon Name="@ToName(Variant)" />
+        <span class="studio-status-pill__label">@Label</span>
+    </span>
+</FluentBadge>
+
+@code {
+    [Parameter]
+    public StatusVariant Variant { get; set; } = StatusVariant.Idle;
+
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+
+    private static BadgeAppearance ToAppearance(StatusVariant variant) => variant switch
+    {
+        StatusVariant.Working => BadgeAppearance.Tint,
+        StatusVariant.Review => BadgeAppearance.Tint,
+        StatusVariant.Blocked => BadgeAppearance.Tint,
+        StatusVariant.Manual => BadgeAppearance.Ghost,
+        _ => BadgeAppearance.Ghost
+    };
+
+    private static StudioIcon.StudioIconName ToName(StatusVariant variant) => variant switch
+    {
+        StatusVariant.Working => StudioIcon.StudioIconName.Clock,
+        StatusVariant.Review => StudioIcon.StudioIconName.Alert,
+        StatusVariant.Blocked => StudioIcon.StudioIconName.Dismiss,
+        StatusVariant.Manual => StudioIcon.StudioIconName.Info,
+        _ => StudioIcon.StudioIconName.CheckmarkCircle
+    };
+
+    public enum StatusVariant
+    {
+        Working,
+        Review,
+        Idle,
+        Blocked,
+        Manual
+    }
+}

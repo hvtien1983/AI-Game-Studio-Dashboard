@@ -1,13 +1,23 @@
+using Microsoft.FluentUI.AspNetCore.Components;
 using Studio.Application;
 using Studio.Infrastructure;
 using Studio.Infrastructure.Persistence.HealthChecks;
 using Studio.Web.Components;
+using Studio.Web.Services;
+
+AppContext.SetSwitch(
+    "Microsoft.AspNetCore.Components.Routing.NavLink.EnableMatchAllForQueryStringAndFragment",
+    true);
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddFluentUIComponents();
+builder.Services.AddScoped<ShellState>();
+builder.Services.AddScoped<ThemeState>();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);

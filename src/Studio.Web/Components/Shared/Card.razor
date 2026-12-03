@@ -1,0 +1,35 @@
+@* Studio primitive bọc FluentCard. Card khung nội dung; dùng EmptyState khi rỗng. *@
+
+<FluentCard Class="studio-panel">
+    <div class="studio-panel__header">
+        <h2>@Title</h2>
+        @if (Actions is not null)
+        {
+            <div class="studio-panel__actions">@Actions</div>
+        }
+    </div>
+    <div class="studio-panel__body">
+        @if (ChildContent is not null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            <EmptyState Message="@EmptyMessage" />
+        }
+    </div>
+</FluentCard>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? EmptyMessage { get; set; }
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

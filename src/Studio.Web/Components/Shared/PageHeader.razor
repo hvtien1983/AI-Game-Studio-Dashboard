@@ -1,0 +1,28 @@
+@* Studio primitive bọc Fluent. *@
+
+<div class="studio-page-header">
+    <div class="studio-page-header__text">
+        <h1>@Title</h1>
+        @if (!string.IsNullOrEmpty(Description))
+        {
+            <p class="studio-page-header__description">@Description</p>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+            @Actions
+        </FluentStack>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+}

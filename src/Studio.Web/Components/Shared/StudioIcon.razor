@@ -1,0 +1,68 @@
+@* Studio primitive chuẩn hóa việc dùng icon (bọc FluentIcon).
+   Chỉ nhận StudioIconName — Fluent Icon type KHÔNG xuất hiện trong API public.
+   Mapping Fluent Icons nằm bên trong component.
+   Icon là trang trí (đi kèm nhãn văn bản) → aria-hidden, không focus. *@
+
+<FluentIcon Value="@Resolve()" Focusable="false" aria-hidden="true" />
+
+@code {
+    [Parameter]
+    public StudioIconName Name { get; set; } = StudioIconName.Document;
+
+    private Microsoft.FluentUI.AspNetCore.Components.Icon Resolve() => Name switch
+    {
+        StudioIconName.Home => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Home(),
+        StudioIconName.Folder => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Folder(),
+        StudioIconName.Document => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Document(),
+        StudioIconName.People => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.People(),
+        StudioIconName.Settings => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Settings(),
+        StudioIconName.Clock => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Clock(),
+        StudioIconName.Info => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Info(),
+        StudioIconName.Alert => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Alert(),
+        StudioIconName.Dismiss => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Dismiss(),
+        StudioIconName.CheckmarkCircle => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.CheckmarkCircle(),
+        StudioIconName.ArrowSync => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.ArrowSync(),
+        StudioIconName.History => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.History(),
+        StudioIconName.Sparkle => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Sparkle(),
+        StudioIconName.Navigation => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Navigation(),
+        StudioIconName.PanelRight => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.PanelRight(),
+        StudioIconName.List => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.List(),
+        StudioIconName.Add => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Add(),
+        StudioIconName.ArrowRight => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.ArrowRight(),
+        StudioIconName.Lightbulb => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Lightbulb(),
+        StudioIconName.Chat => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Chat(),
+        StudioIconName.Star => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Star(),
+        StudioIconName.Run => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Run(),
+        StudioIconName.Eye => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Eye(),
+        StudioIconName.Open => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Open(),
+        _ => new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Document()
+    };
+
+    public enum StudioIconName
+    {
+        Home,
+        Folder,
+        Document,
+        People,
+        Settings,
+        Clock,
+        Info,
+        Alert,
+        Dismiss,
+        CheckmarkCircle,
+        ArrowSync,
+        History,
+        Sparkle,
+        Navigation,
+        PanelRight,
+        List,
+        Add,
+        ArrowRight,
+        Lightbulb,
+        Chat,
+        Star,
+        Run,
+        Eye,
+        Open
+    }
+}

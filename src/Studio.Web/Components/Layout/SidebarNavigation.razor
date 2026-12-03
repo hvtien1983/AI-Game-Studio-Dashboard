@@ -1,0 +1,99 @@
+@* Sidebar dùng chung cho Desktop (aside) và Mobile Drawer (InDrawer).
+   Id cho phép đặt id duy nhất (tránh trùng khi render 2 nơi).
+   aria-label trên từng item giữ accessible name khi label bị ẩn (Collapsed).
+   Active state tính theo query section (FluentNavItem chỉ match path). *@
+@inject NavigationManager Nav
+@inject ShellState Shell
+@implements IDisposable
+
+<aside id="@Id" class="studio-sidebar @(InDrawer ? "studio-sidebar--drawer" : string.Empty)" aria-label="Điều hướng chính">
+    <FluentNav Class="studio-sidebar__menu">
+        <FluentNavItem Href="/" Match="NavLinkMatch.All" ActiveClass="" Tooltip="Studio Overview" aria-label="Studio Overview" aria-current="@Current("home")" Class="@Active("home")" OnClick="Navigate">
+            <StudioIcon Name="StudioIcon.StudioIconName.Home" />
+            <span class="studio-sidebar__label">Studio Overview</span>
+        </FluentNavItem>
+        <FluentNavItem Href="/coming-soon?section=projects" Match="NavLinkMatch.All" ActiveClass="" Tooltip="Projects" aria-label="Projects" aria-current="@Current("projects")" Class="@Active("projects")" OnClick="Navigate">
+            <StudioIcon Name="StudioIcon.StudioIconName.Folder" />
+            <span class="studio-sidebar__label">Projects</span>
+        </FluentNavItem>
+        <FluentNavItem Href="/coming-soon?section=tasks" Match="NavLinkMatch.All" ActiveClass="" Tooltip="Tasks" aria-label="Tasks" aria-current="@Current("tasks")" Class="@Active("tasks")" OnClick="Navigate">
+            <StudioIcon Name="StudioIcon.StudioIconName.CheckmarkCircle" />
+            <span class="studio-sidebar__label">Tasks</span>
+        </FluentNavItem>
+        <FluentNavItem Href="/coming-soon?section=ai-team" Match="NavLinkMatch.All" ActiveClass="" Tooltip="AI Team" aria-label="AI Team" aria-current="@Current("ai-team")" Class="@Active("ai-team")" OnClick="Navigate">
+            <StudioIcon Name="StudioIcon.StudioIconName.People" />
+            <span class="studio-sidebar__label">AI Team</span>
+        </FluentNavItem>
+        <FluentNavItem Href="/coming-soon?section=workflows" Match="NavLinkMatch.All" ActiveClass="" Tooltip="Workflows" aria-label="Workflows" aria-current="@Current("workflows")" Class="@Active("workflows")" OnClick="Navigate">
+            <StudioIcon Name="StudioIcon.StudioIconName.ArrowSync" />
+            <span class="studio-sidebar__label">Workflows</span>
+        </FluentNavItem>
+        <FluentNavItem Href="/coming-soon?section=deliverables" Match="NavLinkMatch.All" ActiveClass="" Tooltip="Deliverables" aria-label="Deliverables" aria-current="@Current("deliverables")" Class="@Active("deliverables")" OnClick="Navigate">
+            <StudioIcon Name="StudioIcon.StudioIconName.Document" />
+            <span class="studio-sidebar__label">Deliverables</span>
+        </FluentNavItem>
+        <FluentNavItem Href="/coming-soon?section=audit-log" Match="NavLinkMatch.All" ActiveClass="" Tooltip="Activity / Audit Log" aria-label="Activity / Audit Log" aria-current="@Current("audit-log")" Class="@Active("audit-log")" OnClick="Navigate">
+            <StudioIcon Name="StudioIcon.StudioIconName.History" />
+            <span class="studio-sidebar__label">Activity / Audit Log</span>
+        </FluentNavItem>
+        <FluentNavItem Href="/coming-soon?section=settings" Match="NavLinkMatch.All" ActiveClass="" Tooltip="Settings" aria-label="Settings" aria-current="@Current("settings")" Class="@Active("settings")" OnClick="Navigate">
+            <StudioIcon Name="StudioIcon.StudioIconName.Settings" />
+            <span class="studio-sidebar__label">Settings</span>
+        </FluentNavItem>
+    </FluentNav>
+    @if (!InDrawer)
+    {
+        <div class="studio-sidebar__footer">
+            <ThemeSelector Id="@(Id + "-theme")" />
+        </div>
+    }
+</aside>
+
+@code {
+    [Parameter]
+    public string Id { get; set; } = "studio-sidebar";
+
+    [Parameter]
+    public bool InDrawer { get; set; }
+
+    [Parameter]
+    public EventCallback OnNavigate { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Shell.OnChange += HandleShellChange;
+    }
+
+    private void HandleShellChange() => _ = InvokeAsync(StateHasChanged);
+
+    private Task Navigate() => OnNavigate.InvokeAsync();
+
+    private string? CurrentSection()
+    {
+        var uri = Nav.ToAbsoluteUri(Nav.Uri);
+        var path = uri.AbsolutePath.Trim('/').ToLowerInvariant();
+        if (path == "coming-soon")
+        {
+            var q = uri.Query;
+            var idx = q.IndexOf("section=", StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
+            {
+                var val = q[(idx + 8)..];
+                var amp = val.IndexOf('&');
+                if (amp >= 0) { val = val[..amp]; }
+                return Uri.UnescapeDataString(val).ToLowerInvariant();
+            }
+        }
+        return string.IsNullOrEmpty(path) ? "home" : path;
+        //return path; // "" cho "/"
+    }
+
+    private string Active(string section) => CurrentSection() == section ? "studio-nav-item--active" : string.Empty;
+
+    private string Current(string section) => CurrentSection() == section ? "page" : "false";
+
+    public void Dispose()
+    {
+        Shell.OnChange -= HandleShellChange;
+    }
+}

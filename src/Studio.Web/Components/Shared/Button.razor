@@ -1,0 +1,62 @@
+@* Studio primitive bọc FluentButton. Page không dùng Fluent trực tiếp. *@
+
+<FluentButton Appearance="@ToAppearance(Variant)"
+              Type="@ToType(Type)"
+              Class="@Class"
+              Title="@Title"
+              Disabled="@Disabled"
+              OnClick="@OnClick"
+              ChildContent="@ChildContent" />
+
+@code {
+    [Parameter]
+    public ButtonVariant Variant { get; set; } = ButtonVariant.Neutral;
+
+    [Parameter]
+    public ButtonType Type { get; set; } = ButtonType.Button;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private static ButtonAppearance ToAppearance(ButtonVariant variant) => variant switch
+    {
+        ButtonVariant.Accent => ButtonAppearance.Primary,
+        ButtonVariant.Outline => ButtonAppearance.Outline,
+        ButtonVariant.Stealth => ButtonAppearance.Subtle,
+        _ => ButtonAppearance.Default
+    };
+
+    private static Microsoft.FluentUI.AspNetCore.Components.ButtonType ToType(ButtonType type) => type switch
+    {
+        ButtonType.Submit => Microsoft.FluentUI.AspNetCore.Components.ButtonType.Submit,
+        ButtonType.Reset => Microsoft.FluentUI.AspNetCore.Components.ButtonType.Reset,
+        _ => Microsoft.FluentUI.AspNetCore.Components.ButtonType.Button
+    };
+
+    public enum ButtonVariant
+    {
+        Neutral,
+        Accent,
+        Outline,
+        Stealth
+    }
+
+    public enum ButtonType
+    {
+        Button,
+        Submit,
+        Reset
+    }
+}

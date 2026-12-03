@@ -1,0 +1,75 @@
+@* Nội dung Navigation Drawer trên Mobile (< 768px).
+   Đóng khi: nút đóng, chọn Navigation Item, đổi route, Escape/backdrop (Fluent Dialog),
+   hoặc khi Shell.MobileNavOpen chuyển false (loại trừ Context Panel / viewport Desktop). *@
+@inject NavigationManager Nav
+@inject ShellState Shell
+@implements IDisposable
+
+<div class="studio-mobile-nav">
+    <div class="studio-mobile-nav__header">
+        <span class="studio-mobile-nav__title">Điều hướng</span>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      aria-label="Đóng điều hướng"
+                      Title="Đóng điều hướng"
+                      class="studio-mobile-nav__close"
+                      OnClick="CloseAsync">
+            <StudioIcon Name="StudioIcon.StudioIconName.Dismiss" />
+        </FluentButton>
+    </div>
+    <SidebarNavigation Id="studio-mobile-sidebar" InDrawer="true" OnNavigate="CloseAsync" />
+    <div class="studio-mobile-nav__theme">
+        <ThemeSelector Id="studio-mobile-theme" />
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private IDialogInstance? Dialog { get; set; }
+
+    private bool _closing;
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += HandleLocationChanged;
+        Shell.OnChange += HandleShellChange;
+    }
+
+    private void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+        => _ = CloseAsync();
+
+    private void HandleShellChange()
+    {
+        if (!Shell.MobileNavOpen)
+        {
+            _ = CloseAsync();
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        if (_closing || Dialog is null)
+        {
+            return;
+        }
+
+        _closing = true;
+        try
+        {
+            await Dialog.CloseAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[MobileNav] Close error: {ex}");
+        }
+        finally
+        {
+            _closing = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= HandleLocationChanged;
+        Shell.OnChange -= HandleShellChange;
+    }
+}

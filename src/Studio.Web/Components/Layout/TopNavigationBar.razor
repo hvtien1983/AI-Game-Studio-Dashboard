@@ -1,0 +1,188 @@
+@inject NavigationManager Nav
+@inject ShellState Shell
+@inject IDialogService DialogService
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<header class="studio-topbar">
+    <div class="studio-topbar__left">
+        <FluentButton Class="studio-topbar__desktop-nav"
+                      Appearance="ButtonAppearance.Subtle"
+                      Title="Bật/tắt thanh điều hướng"
+                      aria-label="Bật/tắt thanh điều hướng"
+                      aria-expanded="@(!Shell.SidebarCollapsed ? "true" : "false")"
+                      aria-controls="studio-sidebar"
+                      OnClick="ToggleSidebar">
+            <StudioIcon Name="StudioIcon.StudioIconName.Navigation" />
+        </FluentButton>
+        <FluentButton Class="studio-topbar__mobile-nav"
+                      Appearance="ButtonAppearance.Subtle"
+                      Title="Mở điều hướng"
+                      aria-label="Mở điều hướng"
+                      aria-expanded="@(Shell.MobileNavOpen ? "true" : "false")"
+                      aria-controls="studio-mobile-sidebar"
+                      OnClick="OpenMobileNavAsync">
+            <StudioIcon Name="StudioIcon.StudioIconName.Navigation" />
+        </FluentButton>
+        <span class="studio-topbar__brand">AI Game Studio</span>
+        <nav class="studio-breadcrumb" aria-label="Đường dẫn">
+            <span>Studio</span>
+            <span aria-hidden="true">/</span>
+            <span class="studio-breadcrumb__current" aria-current="page">@CurrentPageTitle()</span>
+        </nav>
+    </div>
+</header>
+
+@code {
+    private bool _opening;
+    private DotNetObjectReference<TopNavigationBar>? _selfRef;
+
+    protected override void OnInitialized()
+    {
+        Shell.OnChange += HandleShellChange;
+        Nav.LocationChanged += HandleLocationChanged;
+    }
+
+    private void HandleShellChange() => _ = InvokeAsync(StateHasChanged);
+
+    private void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        Shell.SetCurrentSection(ParseSection());
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _selfRef = DotNetObjectReference.Create(this);
+        try
+        {
+            await JS.InvokeVoidAsync("studioWatchDesktopBreakpoint", _selfRef, nameof(OnDesktopBreakpoint));
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    [JSInvokable(nameof(OnDesktopBreakpoint))]
+    public void OnDesktopBreakpoint()
+    {
+        // Viewport chuyển sang Desktop → đóng Mobile Drawer (M3).
+        if (Shell.MobileNavOpen)
+        {
+            Shell.SetMobileNavOpen(false);
+        }
+    }
+
+    private void ToggleSidebar() => Shell.ToggleSidebar();
+
+    private async Task OpenMobileNavAsync()
+    {
+        if (_opening || Shell.MobileNavOpen)
+        {
+            return;
+        }
+
+        _opening = true;
+        try
+        {
+            var options = new DialogOptions
+            {
+                Modal = true,
+                PreventDismissOnEscape = false,
+                Width = "280px",
+                Alignment = DialogAlignment.Start
+            };
+
+            await DialogService.ShowDrawerAsync<MobileNavContent>(options);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[TopNav] Mobile nav error: {ex}");
+        }
+        finally
+        {
+            _opening = false;
+            Shell.SetMobileNavOpen(false);
+        }
+    }
+
+    private string CurrentPageTitle()
+    {
+        var uri = Nav.ToAbsoluteUri(Nav.Uri);
+        var path = uri.AbsolutePath.Trim('/').ToLowerInvariant();
+
+        if (path == "coming-soon")
+        {
+            return MapSection(ParseSection());
+        }
+
+        return path switch
+        {
+            "" => "Studio Overview",
+            "preview" => "Component Preview",
+            _ => "Studio"
+        };
+    }
+
+    private string? ParseSection()
+    {
+        var uri = Nav.ToAbsoluteUri(Nav.Uri);
+        if (uri.AbsolutePath.Trim('/').ToLowerInvariant() != "coming-soon")
+        {
+            return null;
+        }
+
+        var q = uri.Query;
+        var idx = q.IndexOf("section=", StringComparison.OrdinalIgnoreCase);
+        if (idx < 0)
+        {
+            return null;
+        }
+
+        var val = q[(idx + 8)..];
+        var amp = val.IndexOf('&');
+        if (amp >= 0)
+        {
+            val = val[..amp];
+        }
+
+        return Uri.UnescapeDataString(val).ToLowerInvariant();
+    }
+
+    private static string MapSection(string? section) => section?.ToLowerInvariant() switch
+    {
+        "projects" => "Projects",
+        "tasks" => "Tasks",
+        "ai-team" => "AI Team",
+        "workflows" => "Workflows",
+        "deliverables" => "Deliverables",
+        "audit-log" => "Activity / Audit Log",
+        "settings" => "Settings",
+        _ => "Coming Soon"
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        Shell.OnChange -= HandleShellChange;
+        Nav.LocationChanged -= HandleLocationChanged;
+
+        if (_selfRef is not null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("studioUnwatchDesktopBreakpoint");
+            }
+            catch (JSException)
+            {
+            }
+
+            _selfRef.Dispose();
+            _selfRef = null;
+        }
+    }
+}

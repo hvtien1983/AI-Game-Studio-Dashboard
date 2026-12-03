@@ -1,0 +1,70 @@
+@inject ShellState Shell
+@implements IDisposable
+
+<div class="studio-context">
+    <div class="studio-context__header">
+        <h2>@Shell.ContextTitle</h2>
+        <FluentButton Appearance="ButtonAppearance.Subtle" Title="Đóng bảng ngữ cảnh" OnClick="CloseAsync">
+            <StudioIcon Name="StudioIcon.StudioIconName.Dismiss" />
+        </FluentButton>
+    </div>
+    <p class="studio-context__body">@Shell.ContextBody</p>
+</div>
+
+@code {
+    [CascadingParameter]
+    private IDialogInstance? Dialog { get; set; }
+
+    private bool _closing;
+
+    protected override void OnInitialized()
+    {
+        Shell.OnChange += HandleShellChange;
+    }
+
+    private void HandleShellChange()
+    {
+        // M1: ContextTitle bị xóa (mở Mobile Nav / đóng từ nơi khác) → đóng dialog.
+        if (Shell.ContextTitle is null)
+        {
+            _ = CloseDialogAsync();
+        }
+        else
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        Shell.CloseContextPanel();
+        await CloseDialogAsync();
+    }
+
+    private async Task CloseDialogAsync()
+    {
+        if (_closing || Dialog is null)
+        {
+            return;
+        }
+
+        _closing = true;
+        try
+        {
+            await Dialog.CloseAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ContextPanel] Close error: {ex}");
+        }
+        finally
+        {
+            _closing = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        Shell.OnChange -= HandleShellChange;
+    }
+}
