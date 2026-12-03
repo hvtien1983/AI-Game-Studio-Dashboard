@@ -7,10 +7,22 @@
 ## 0. Project Status (2026-12-03)
 
 - Foundation: **COMPLETED**.
-- Core Studio UI & Workflows — Phase 1: **ACCEPTED** (ACCEPTED WITH NON-BLOCKING FINDINGS, 2026-12-03).
-- Phase 1 Documentation: **UPDATED**.
-- Phase 1 Git Commit/Merge: **PENDING** (chờ người dùng phê duyệt).
+- Core Studio UI & Workflows — Phase 1: **COMPLETED & ACCEPTED** (ACCEPTED WITH NON-BLOCKING FINDINGS, 2026-12-03).
+- Phase 1 Documentation: **COMPLETED**.
+- Phase 1 Git Commit/Push/Merge: **COMPLETED**.
+  - Final implementation commit: `df8eccf`.
+  - GitHub Pull Request: **#1** — **MERGED AND CLOSED**.
+  - Merge commit: `4e4a863`.
+  - Current branch: `main` (đồng bộ với `origin/main`).
+- **main là nhánh baseline ổn định hiện tại.**
+- Release Tag `v0.1.0`: **PROPOSED, NOT CREATED**.
 - Phase 2: **NOT STARTED**.
+
+### Post-Merge Verification (trên main, do người dùng chạy)
+
+- Release Build: **SUCCESS** (~3,9s).
+- Automated Tests: **17/17 PASS**; Failed 0; Skipped 0 (~3,8s).
+- (Không suy diễn số warning của lần build sau merge.)
 
 ### Technical Baseline (thực tế)
 
@@ -58,11 +70,9 @@ Studio Shell Layout; Top Navigation Bar; Desktop Sidebar Expanded/Collapsed; Mob
 
 ### Next Session
 
-1. Hoàn tất Git commit của Phase 1.
-2. Push feature branch sau khi người dùng phê duyệt.
-3. Review và merge vào main sau khi người dùng phê duyệt.
-4. Xác định Phase 2 scope dựa trên roadmap đã duyệt.
-5. Chỉ bắt đầu implementation Phase 2 khi có yêu cầu chính thức.
+1. Phase 2 Planning — chờ Studio Director phê duyệt phạm vi.
+2. Chỉ bắt đầu implementation Phase 2 khi có yêu cầu chính thức.
+3. Cân nhắc tạo Release Tag `v0.1.0` (đang PROPOSED, chưa tạo).
 
 > Không tự định nghĩa lại roadmap hoặc mở rộng phạm vi Phase 2.
 
