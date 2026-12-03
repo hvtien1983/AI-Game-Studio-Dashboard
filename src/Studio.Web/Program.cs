@@ -5,6 +5,10 @@ using Studio.Infrastructure.Persistence.HealthChecks;
 using Studio.Web.Components;
 using Studio.Web.Services;
 
+AppContext.SetSwitch(
+    "Microsoft.AspNetCore.Components.Routing.NavLink.EnableMatchAllForQueryStringAndFragment",
+    true);
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

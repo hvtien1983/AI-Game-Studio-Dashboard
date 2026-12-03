@@ -86,3 +86,43 @@ window.studioUnwatchSystemTheme = function () {
     studioThemeHandler = null;
     studioThemeDotNet = null;
 };
+
+// ---- Desktop breakpoint watcher (min-width: 768px) ----
+// Dùng để đóng Mobile Drawer khi viewport chuyển sang Desktop (M3).
+var studioDesktopMedia = null;
+var studioDesktopHandler = null;
+var studioDesktopDotNet = null;
+
+window.studioWatchDesktopBreakpoint = function (objRef, methodName) {
+    studioDesktopDotNet = { ref: objRef, method: methodName };
+    if (studioDesktopMedia) { return; }
+    if (!window.matchMedia) { return; }
+    try {
+        studioDesktopMedia = window.matchMedia('(min-width: 768px)');
+        studioDesktopHandler = function (e) {
+            if (e.matches && studioDesktopDotNet && studioDesktopDotNet.ref) {
+                studioDesktopDotNet.ref.invokeMethodAsync(studioDesktopDotNet.method).catch(function () { });
+            }
+        };
+        if (typeof studioDesktopMedia.addEventListener === 'function') {
+            studioDesktopMedia.addEventListener('change', studioDesktopHandler);
+        } else if (typeof studioDesktopMedia.addListener === 'function') {
+            studioDesktopMedia.addListener(studioDesktopHandler);
+        } else { studioDesktopMedia = null; studioDesktopHandler = null; }
+    } catch (e) { studioDesktopMedia = null; studioDesktopHandler = null; }
+};
+
+window.studioUnwatchDesktopBreakpoint = function () {
+    if (studioDesktopMedia && studioDesktopHandler) {
+        try {
+            if (typeof studioDesktopMedia.removeEventListener === 'function') {
+                studioDesktopMedia.removeEventListener('change', studioDesktopHandler);
+            } else if (typeof studioDesktopMedia.removeListener === 'function') {
+                studioDesktopMedia.removeListener(studioDesktopHandler);
+            }
+        } catch (e) { }
+    }
+    studioDesktopMedia = null;
+    studioDesktopHandler = null;
+    studioDesktopDotNet = null;
+};

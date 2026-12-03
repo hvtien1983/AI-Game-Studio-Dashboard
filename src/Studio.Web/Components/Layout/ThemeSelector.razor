@@ -1,0 +1,77 @@
+@* Theme Selector (Studio Component layer).
+   FluentMenu (Trigger selector) không đảm bảo đóng/mở ổn định trong review runtime →
+   dùng FluentButton (chính thức) + overlay Studio tối thiểu (backdrop + menu), không thêm framework.
+   Tái sử dụng ThemeState; không tạo nguồn trạng thái Theme mới. *@
+@inject ThemeState Theme
+@implements IDisposable
+
+<div class="studio-theme-selector" @onkeydown="OnKeydown">
+    <FluentButton Id="@TriggerId"
+                  Class="studio-theme-selector__trigger"
+                  Appearance="ButtonAppearance.Subtle"
+                  aria-label="@AriaLabel"
+                  aria-haspopup="menu"
+                  aria-expanded="@(_open ? "true" : "false")"
+                  Title="@CurrentLabel"
+                  OnClick="Toggle">
+        <StudioIcon Name="StudioIcon.StudioIconName.Lightbulb" />
+        <span class="studio-theme-selector__label">@CurrentLabel</span>
+    </FluentButton>
+    @if (_open)
+    {
+        <div class="studio-menu-backdrop" @onclick="Close" aria-hidden="true"></div>
+        <div class="studio-theme-menu" role="menu" aria-label="Chế độ giao diện">
+            <button type="button" class="studio-theme-menu__item" role="menuitemradio" aria-checked="@(Theme.Current == ThemeMode.Light)" @onclick="() => SetAsync(ThemeMode.Light)">Sáng</button>
+            <button type="button" class="studio-theme-menu__item" role="menuitemradio" aria-checked="@(Theme.Current == ThemeMode.Dark)" @onclick="() => SetAsync(ThemeMode.Dark)">Tối</button>
+            <button type="button" class="studio-theme-menu__item" role="menuitemradio" aria-checked="@(Theme.Current == ThemeMode.System)" @onclick="() => SetAsync(ThemeMode.System)">Hệ thống</button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Id { get; set; } = "studio-theme";
+
+    private bool _open;
+
+    private string TriggerId => Id + "-trigger";
+
+    protected override void OnInitialized()
+    {
+        Theme.OnChange += HandleThemeChange;
+    }
+
+    private void HandleThemeChange() => _ = InvokeAsync(StateHasChanged);
+
+    private void Toggle() => _open = !_open;
+
+    private void Close() => _open = false;
+
+    private void OnKeydown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && _open)
+        {
+            _open = false;
+        }
+    }
+
+    private Task SetAsync(ThemeMode mode)
+    {
+        _open = false;
+        return Theme.SetAsync(mode);
+    }
+
+    private string CurrentLabel => Theme.Current switch
+    {
+        ThemeMode.Light => "Sáng",
+        ThemeMode.Dark => "Tối",
+        _ => "Hệ thống"
+    };
+
+    private string AriaLabel => "Chế độ giao diện: " + CurrentLabel;
+
+    public void Dispose()
+    {
+        Theme.OnChange -= HandleThemeChange;
+    }
+}

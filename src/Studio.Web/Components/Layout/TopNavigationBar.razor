@@ -1,16 +1,27 @@
 @inject NavigationManager Nav
 @inject ShellState Shell
-@inject ThemeState Theme
-@implements IDisposable
+@inject IDialogService DialogService
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <header class="studio-topbar">
     <div class="studio-topbar__left">
-        <FluentButton Appearance="ButtonAppearance.Subtle"
+        <FluentButton Class="studio-topbar__desktop-nav"
+                      Appearance="ButtonAppearance.Subtle"
                       Title="Bật/tắt thanh điều hướng"
                       aria-label="Bật/tắt thanh điều hướng"
                       aria-expanded="@(!Shell.SidebarCollapsed ? "true" : "false")"
                       aria-controls="studio-sidebar"
-                      OnClick="ToggleSidebarAsync">
+                      OnClick="ToggleSidebar">
+            <StudioIcon Name="StudioIcon.StudioIconName.Navigation" />
+        </FluentButton>
+        <FluentButton Class="studio-topbar__mobile-nav"
+                      Appearance="ButtonAppearance.Subtle"
+                      Title="Mở điều hướng"
+                      aria-label="Mở điều hướng"
+                      aria-expanded="@(Shell.MobileNavOpen ? "true" : "false")"
+                      aria-controls="studio-mobile-sidebar"
+                      OnClick="OpenMobileNavAsync">
             <StudioIcon Name="StudioIcon.StudioIconName.Navigation" />
         </FluentButton>
         <span class="studio-topbar__brand">AI Game Studio</span>
@@ -20,37 +31,85 @@
             <span class="studio-breadcrumb__current" aria-current="page">@CurrentPageTitle()</span>
         </nav>
     </div>
-    <div class="studio-topbar__right">
-        <div class="studio-topbar__theme" role="group" aria-label="Chế độ giao diện">
-            <FluentButton Appearance="@ThemeAppearance(ThemeMode.Light)" Title="Light" aria-pressed="@Pressed(ThemeMode.Light)" OnClick="() => SetThemeAsync(ThemeMode.Light)">Light</FluentButton>
-            <FluentButton Appearance="@ThemeAppearance(ThemeMode.Dark)" Title="Dark" aria-pressed="@Pressed(ThemeMode.Dark)" OnClick="() => SetThemeAsync(ThemeMode.Dark)">Dark</FluentButton>
-            <FluentButton Appearance="@ThemeAppearance(ThemeMode.System)" Title="System" aria-pressed="@Pressed(ThemeMode.System)" OnClick="() => SetThemeAsync(ThemeMode.System)">System</FluentButton>
-        </div>
-    </div>
 </header>
 
 @code {
+    private bool _opening;
+    private DotNetObjectReference<TopNavigationBar>? _selfRef;
+
     protected override void OnInitialized()
     {
-        Theme.OnChange += HandleThemeChange;
         Shell.OnChange += HandleShellChange;
         Nav.LocationChanged += HandleLocationChanged;
     }
 
-    private void HandleThemeChange() => _ = InvokeAsync(StateHasChanged);
-
     private void HandleShellChange() => _ = InvokeAsync(StateHasChanged);
 
     private void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
-        => _ = InvokeAsync(StateHasChanged);
+    {
+        Shell.SetCurrentSection(ParseSection());
+        _ = InvokeAsync(StateHasChanged);
+    }
 
-    private void ToggleSidebarAsync() => Shell.ToggleSidebar();
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
 
-    private Task SetThemeAsync(ThemeMode mode) => Theme.SetAsync(mode);
+        _selfRef = DotNetObjectReference.Create(this);
+        try
+        {
+            await JS.InvokeVoidAsync("studioWatchDesktopBreakpoint", _selfRef, nameof(OnDesktopBreakpoint));
+        }
+        catch (JSException)
+        {
+        }
+    }
 
-    private ButtonAppearance ThemeAppearance(ThemeMode mode) => Theme.Current == mode ? ButtonAppearance.Primary : ButtonAppearance.Subtle;
+    [JSInvokable(nameof(OnDesktopBreakpoint))]
+    public void OnDesktopBreakpoint()
+    {
+        // Viewport chuyển sang Desktop → đóng Mobile Drawer (M3).
+        if (Shell.MobileNavOpen)
+        {
+            Shell.SetMobileNavOpen(false);
+        }
+    }
 
-    private string Pressed(ThemeMode mode) => Theme.Current == mode ? "true" : "false";
+    private void ToggleSidebar() => Shell.ToggleSidebar();
+
+    private async Task OpenMobileNavAsync()
+    {
+        if (_opening || Shell.MobileNavOpen)
+        {
+            return;
+        }
+
+        _opening = true;
+        try
+        {
+            var options = new DialogOptions
+            {
+                Modal = true,
+                PreventDismissOnEscape = false,
+                Width = "280px",
+                Alignment = DialogAlignment.Start
+            };
+
+            await DialogService.ShowDrawerAsync<MobileNavContent>(options);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[TopNav] Mobile nav error: {ex}");
+        }
+        finally
+        {
+            _opening = false;
+            Shell.SetMobileNavOpen(false);
+        }
+    }
 
     private string CurrentPageTitle()
     {
@@ -59,7 +118,7 @@
 
         if (path == "coming-soon")
         {
-            return MapSection(GetQueryValue(uri, "section"));
+            return MapSection(ParseSection());
         }
 
         return path switch
@@ -68,6 +127,31 @@
             "preview" => "Component Preview",
             _ => "Studio"
         };
+    }
+
+    private string? ParseSection()
+    {
+        var uri = Nav.ToAbsoluteUri(Nav.Uri);
+        if (uri.AbsolutePath.Trim('/').ToLowerInvariant() != "coming-soon")
+        {
+            return null;
+        }
+
+        var q = uri.Query;
+        var idx = q.IndexOf("section=", StringComparison.OrdinalIgnoreCase);
+        if (idx < 0)
+        {
+            return null;
+        }
+
+        var val = q[(idx + 8)..];
+        var amp = val.IndexOf('&');
+        if (amp >= 0)
+        {
+            val = val[..amp];
+        }
+
+        return Uri.UnescapeDataString(val).ToLowerInvariant();
     }
 
     private static string MapSection(string? section) => section?.ToLowerInvariant() switch
@@ -82,32 +166,23 @@
         _ => "Coming Soon"
     };
 
-    private static string? GetQueryValue(Uri uri, string key)
+    public async ValueTask DisposeAsync()
     {
-        var query = uri.Query;
-        if (string.IsNullOrEmpty(query) || query.Length < 2)
-        {
-            return null;
-        }
-
-        var pairs = query.TrimStart('?').Split('&');
-        foreach (var pair in pairs)
-        {
-            var idx = pair.IndexOf('=');
-            var k = idx < 0 ? pair : pair[..idx];
-            if (string.Equals(k, key, StringComparison.OrdinalIgnoreCase))
-            {
-                return Uri.UnescapeDataString(idx < 0 ? string.Empty : pair[(idx + 1)..]);
-            }
-        }
-
-        return null;
-    }
-
-    public void Dispose()
-    {
-        Theme.OnChange -= HandleThemeChange;
         Shell.OnChange -= HandleShellChange;
         Nav.LocationChanged -= HandleLocationChanged;
+
+        if (_selfRef is not null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("studioUnwatchDesktopBreakpoint");
+            }
+            catch (JSException)
+            {
+            }
+
+            _selfRef.Dispose();
+            _selfRef = null;
+        }
     }
 }

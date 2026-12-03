@@ -15,20 +15,51 @@
     [CascadingParameter]
     private IDialogInstance? Dialog { get; set; }
 
+    private bool _closing;
+
     protected override void OnInitialized()
     {
         Shell.OnChange += HandleShellChange;
     }
 
-    private void HandleShellChange() => _ = InvokeAsync(StateHasChanged);
+    private void HandleShellChange()
+    {
+        // M1: ContextTitle bị xóa (mở Mobile Nav / đóng từ nơi khác) → đóng dialog.
+        if (Shell.ContextTitle is null)
+        {
+            _ = CloseDialogAsync();
+        }
+        else
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
 
     private async Task CloseAsync()
     {
         Shell.CloseContextPanel();
+        await CloseDialogAsync();
+    }
 
-        if (Dialog is not null)
+    private async Task CloseDialogAsync()
+    {
+        if (_closing || Dialog is null)
+        {
+            return;
+        }
+
+        _closing = true;
+        try
         {
             await Dialog.CloseAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ContextPanel] Close error: {ex}");
+        }
+        finally
+        {
+            _closing = false;
         }
     }
 

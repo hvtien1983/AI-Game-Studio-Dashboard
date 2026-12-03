@@ -167,6 +167,7 @@ fluent-button[appearance="outline"] {
 
 .studio-skeleton__line--title {
     width: 280px;
+    max-width: 100%;
     height: 28px;
 }
 
@@ -191,7 +192,7 @@ fluent-button[appearance="outline"] {
     text-align: center;
 }
 
-@media (max-width: 767px) {
+@media (width < 768px) {
     .studio-skeleton__sidebar { display: none; }
     .studio-skeleton__grid { grid-template-columns: 1fr; }
 }
@@ -218,27 +219,165 @@ fluent-button[appearance="outline"] {
 }
 
 .studio-sidebar {
-    width: 240px;
+    width: var(--studio-sidebar-width);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     background: var(--studio-bg-shell);
     border-right: 1px solid var(--studio-border);
     transition: width 120ms ease-out;
+    box-sizing: border-box;
+}
+
+/* Navigation cuộn độc lập; Footer (Theme Selector) luôn truy cập được. */
+.studio-sidebar__menu {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.studio-sidebar__footer {
+    margin-top: auto;
+    padding: var(--studio-space-3) var(--studio-space-2);
+    border-top: 1px solid var(--studio-border);
 }
 
 .studio-shell--collapsed .studio-sidebar {
-    width: 64px;
+    width: var(--studio-sidebar-width-collapsed);
 }
 
-.studio-shell--collapsed .studio-sidebar__label {
+.studio-shell--collapsed .studio-sidebar__label,
+.studio-shell--collapsed .studio-sidebar__section-header,
+.studio-shell--collapsed .studio-theme-selector__label {
     display: none;
 }
 
-@media (max-width: 767px) {
-    .studio-shell__body { flex-direction: column; }
-    .studio-sidebar {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid var(--studio-border);
-    }
+/* Nav item: cao tối thiểu 40px; icon 20x20, không bị co (RWD-02/03). */
+.fluent-nav.studio-sidebar__menu {
+    padding: 0;
+}
+
+.studio-sidebar__menu a {
+    min-height: var(--studio-nav-item-height);
+    padding-inline: var(--studio-nav-padding-inline);
+    gap: var(--studio-nav-gap);
+    margin: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+}
+
+.studio-sidebar__menu a svg {
+    width: var(--studio-nav-icon-size);
+    height: var(--studio-nav-icon-size);
+    flex-shrink: 0;
+}
+
+/* Remove unused FluentNavItem icon placeholder.
+   Studio navigation supplies its own StudioIcon. */
+.studio-sidebar__menu a.fluent-navitem > span:first-child:empty {
+    display: none;
+}
+
+.studio-sidebar__section-header {
+    padding-inline: var(--studio-nav-padding-inline);
+}
+
+/* Collapsed: item 40x40, căn giữa icon 2 trục, bỏ padding/margin/gap (UI-02). */
+.studio-shell--collapsed .studio-sidebar__menu a {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    gap: 0;
+}
+
+/* Active state (theo query section). */
+.studio-sidebar__menu a.studio-nav-item--active {
+    background: var(--studio-surface-hover);
+    color: var(--studio-text);
+    font-weight: 600;
+}
+
+/* ---------- Theme Selector ---------- */
+.studio-theme-selector {
+    position: relative;
+}
+
+.studio-theme-selector__trigger {
+    width: 100%;
+    justify-content: flex-start;
+    gap: var(--studio-space-2);
+}
+
+.studio-theme-selector__trigger::after {
+    content: "\25BE";
+    margin-left: auto;
+    color: var(--studio-text-tertiary);
+}
+
+.studio-shell--collapsed .studio-theme-selector__trigger {
+    justify-content: center;
+    width: var(--studio-control-size);
+    min-width: var(--studio-control-size);
+    padding: 0;
+}
+
+.studio-shell--collapsed .studio-theme-selector__trigger::after {
+    display: none;
+}
+
+/* Backdrop chặn click ngoài (đóng menu). */
+.studio-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+/* Menu popup: mở lên trên ở footer; Expanded/Collapsed/Mobile. */
+.studio-theme-menu {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 0;
+    z-index: 2;
+    min-width: 160px;
+    padding: var(--studio-space-1);
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    border-radius: var(--studio-radius-md);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+}
+
+.studio-theme-menu__item {
+    text-align: left;
+    padding: var(--studio-space-2) var(--studio-space-3);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--studio-text);
+    border-radius: var(--studio-radius-sm);
+}
+
+.studio-theme-menu__item:hover {
+    background: var(--studio-surface-hover);
+}
+
+.studio-theme-menu__item[aria-checked="true"] {
+    font-weight: 600;
+    color: var(--studio-accent);
+}
+
+/* Collapsed: popup mở sang phải. */
+.studio-shell--collapsed .studio-theme-menu {
+    left: 100%;
+    bottom: auto;
+    top: 0;
 }
 
 /* ---------- Topbar ---------- */
@@ -253,20 +392,45 @@ fluent-button[appearance="outline"] {
     border-bottom: 1px solid var(--studio-border);
 }
 
-.studio-topbar__left,
-.studio-topbar__right {
+.studio-topbar__left {
     display: flex;
     align-items: center;
     gap: var(--studio-space-2);
+    min-width: 0;
 }
 
 .studio-topbar__brand {
     font-weight: 600;
+    white-space: nowrap;
 }
 
-.studio-topbar__theme {
-    display: flex;
-    gap: 4px;
+/* Nút Navigation Topbar: 40x40, icon căn giữa (UI-01). */
+.studio-topbar__desktop-nav,
+.studio-topbar__mobile-nav {
+    width: var(--studio-control-size);
+    height: var(--studio-control-size);
+    min-width: var(--studio-control-size);
+    padding: 0;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+}
+
+.studio-topbar__desktop-nav {
+    display: inline-flex;
+}
+
+/* Nút Menu mobile: chỉ hiện ở < 768px (RWD-04/05). */
+.studio-topbar__mobile-nav {
+    display: none;
+}
+
+.studio-topbar__desktop-nav::part(control),
+.studio-topbar__mobile-nav::part(control) {
+    min-width: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
 }
 
 .studio-breadcrumb {
@@ -275,11 +439,72 @@ fluent-button[appearance="outline"] {
     gap: var(--studio-space-2);
     font-size: 12px;
     color: var(--studio-text-secondary);
+    min-width: 0;
+    overflow: hidden;
 }
 
 .studio-breadcrumb__current {
     color: var(--studio-text);
     font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Mobile Navigation Drawer (< 768px) ---------- */
+@media (width < 768px) {
+    .studio-shell__body { flex-direction: column; }
+
+    /* Sidebar Desktop ẩn hoàn toàn, không chiếm layout (RWD-04). */
+    .studio-sidebar { display: none; }
+
+    .studio-topbar__desktop-nav { display: none; }
+    .studio-topbar__mobile-nav { display: inline-flex; }
+    .studio-topbar__brand { display: none; }
+}
+
+.studio-mobile-nav {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.studio-mobile-nav__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-2);
+    padding: var(--studio-space-3) var(--studio-space-4);
+    border-bottom: 1px solid var(--studio-border);
+}
+/* Mobile Navigation — Close Button */
+fluent-button.studio-mobile-nav__close {
+    width: var(--studio-control-size);
+    height: var(--studio-control-size);
+    min-width: var(--studio-control-size);
+    padding: 0;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.studio-mobile-nav__title { font-weight: 600; }
+
+/* Trong Drawer, Sidebar luôn hiển thị đầy đủ (kể cả trên mobile). */
+.studio-mobile-nav .studio-sidebar {
+    display: block;
+    width: 100%;
+    border-right: none;
+}
+
+.studio-mobile-nav .studio-sidebar__label { display: inline; }
+
+.studio-mobile-nav__theme {
+    margin-top: auto;
+    padding: var(--studio-space-3) var(--studio-space-4);
+    border-top: 1px solid var(--studio-border);
 }
 
 /* ---------- Dashboard ---------- */
@@ -291,12 +516,12 @@ fluent-button[appearance="outline"] {
 
 .studio-dashboard__row {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--studio-space-5);
 }
 
 .studio-dashboard__row--primary {
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 }
 
 @container (max-width: 1024px) {
@@ -307,6 +532,7 @@ fluent-button[appearance="outline"] {
 /* ---------- PageHeader ---------- */
 .studio-page-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--studio-space-4);

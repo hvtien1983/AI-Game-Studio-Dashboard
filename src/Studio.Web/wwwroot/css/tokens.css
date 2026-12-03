@@ -57,6 +57,15 @@
     --studio-bp-tablet: 768px;
     --studio-bp-laptop: 1024px;
     --studio-bp-desktop: 1440px;
+
+    /* Sidebar & Navigation (RWD) */
+    --studio-sidebar-width: 240px;
+    --studio-sidebar-width-collapsed: 48px;
+    --studio-nav-item-height: 40px;
+    --studio-nav-icon-size: 20px;
+    --studio-control-size: 40px;
+    --studio-nav-padding-inline: 12px;
+    --studio-nav-gap: 12px;
 }
 
 html[data-theme="dark"] {
