@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Design Tokens — nguồn token DUY NHẤT (Studio extension layer)
+   Nguồn gốc: Fluent UI Blazor v5 (các biến --neutral*, --brand*, --stroke*...).
+   Token mở rộng CHỈ tham chiếu token Fluent; không sao chép giá trị.
+   Ngoại lệ có chủ đích (QĐ-M7): --studio-control-border dùng giá trị cụ thể
+   để đạt tương phản viền control ≥ 3:1 (Fluent mặc định không đạt).
+   Fallback theo data-theme để chống FOUC trước khi Fluent nạp.
+   ========================================================================== */
+
+:root {
+    /* Nền & bề mặt */
+    --studio-bg: var(--neutralBackground1, #ffffff);
+    --studio-bg-shell: var(--neutralBackground2, #f3f3f3);
+    --studio-surface: var(--neutralBackground1, #ffffff);
+    --studio-surface-hover: var(--neutralBackground1Hover, #eaeaea);
+
+    /* Chữ */
+    --studio-text: var(--neutralForeground1, #242424);
+    --studio-text-secondary: var(--neutralForeground2, #424242);
+    --studio-text-tertiary: var(--neutralForeground3, #616161);
+
+    /* Viền */
+    --studio-border: var(--neutralStroke1, #d1d1d1);
+    /* Viền control: Fluent mặc định (Stroke1/2) KHÔNG đạt 3:1 → token mở rộng cụ thể. */
+    --studio-control-border: #8a8a8a;
+
+    /* Nhấn & focus */
+    --studio-accent: var(--brandBackground, #0f6cbd);
+    --studio-accent-hover: var(--brandBackgroundHover, #115ea3);
+    --studio-focus: var(--strokeFocus2, #0f6cbd);
+    /* Chữ trên nền accent (đạt ≥4.5:1 cả Light/Dark) */
+    --studio-text-on-accent: #ffffff;
+
+    /* Skeleton */
+    --studio-skeleton: var(--neutralBackground3, #ebebeb);
+    --studio-skeleton-highlight: var(--neutralBackground1, #ffffff);
+
+    /* Overlay */
+    --studio-overlay: rgba(0, 0, 0, 0.4);
+
+    /* Spacing (tham chiếu thang Fluent, fallback theo hệ 4px) */
+    --studio-space-1: var(--spacingHorizontalXxs, 4px);
+    --studio-space-2: var(--spacingHorizontalXs, 8px);
+    --studio-space-3: var(--spacingHorizontalS, 12px);
+    --studio-space-4: var(--spacingHorizontalM, 16px);
+    --studio-space-5: var(--spacingHorizontalL, 20px);
+    --studio-space-6: var(--spacingHorizontalXl, 24px);
+    --studio-space-8: var(--spacingHorizontalXxl, 32px);
+
+    /* Radius (tham chiếu Fluent) */
+    --studio-radius-sm: var(--borderRadiusSmall, 4px);
+    --studio-radius-md: var(--borderRadiusMedium, 6px);
+    --studio-radius-lg: var(--borderRadiusLarge, 8px);
+    --studio-radius-full: 9999px;
+
+    /* Breakpoint thống nhất (Q6) */
+    --studio-bp-tablet: 768px;
+    --studio-bp-laptop: 1024px;
+    --studio-bp-desktop: 1440px;
+}
+
+html[data-theme="dark"] {
+    --studio-bg: var(--neutralBackground1, #1f1f1f);
+    --studio-bg-shell: var(--neutralBackground2, #232323);
+    --studio-surface: var(--neutralBackground1, #1f1f1f);
+    --studio-surface-hover: var(--neutralBackground1Hover, #2b2b2b);
+
+    --studio-text: var(--neutralForeground1, #ffffff);
+    --studio-text-secondary: var(--neutralForeground2, #e6e6e6);
+    --studio-text-tertiary: var(--neutralForeground3, #b8b8b8);
+
+    --studio-border: var(--neutralStroke1, #666666);
+    --studio-control-border: #7a7a7a;
+
+    --studio-accent: var(--brandBackground, #479ef5);
+    --studio-accent-hover: var(--brandBackgroundHover, #62abf5);
+    --studio-focus: var(--strokeFocus2, #479ef5);
+    --studio-text-on-accent: #1f1f1f;
+
+    --studio-skeleton: var(--neutralBackground3, #2b2b2b);
+    --studio-skeleton-highlight: var(--neutralBackground1, #1f1f1f);
+}

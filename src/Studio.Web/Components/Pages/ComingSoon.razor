@@ -1,0 +1,27 @@
+@page "/coming-soon"
+
+<PageTitle>Coming Soon</PageTitle>
+
+<PageHeader Title="@SectionTitle()" Description="Chức năng này chưa được triển khai trong Giai đoạn 1." />
+
+<div class="studio-coming-soon">
+    <StudioIcon Name="StudioIcon.StudioIconName.Sparkle" />
+    <p>Đang xây dựng. Vui lòng quay lại sau.</p>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "section")]
+    public string? Section { get; set; }
+
+    private string SectionTitle() => Section?.ToLowerInvariant() switch
+    {
+        "projects" => "Projects",
+        "tasks" => "Tasks",
+        "ai-team" => "AI Team",
+        "workflows" => "Workflows",
+        "deliverables" => "Deliverables",
+        "audit-log" => "Activity / Audit Log",
+        "settings" => "Settings",
+        _ => "Coming Soon"
+    };
+}

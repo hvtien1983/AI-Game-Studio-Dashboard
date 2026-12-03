@@ -1,0 +1,62 @@
+@inject IDialogService DialogService
+@inject ShellState Shell
+@implements IDisposable
+
+@code {
+    private bool _drawerOpen;
+
+    protected override void OnInitialized()
+    {
+        Shell.OnChange += HandleShellChange;
+    }
+
+    private void HandleShellChange()
+    {
+        if (Shell.ContextTitle is not null && !_drawerOpen)
+        {
+            _ = OpenDrawerAsync();
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OpenDrawerAsync()
+    {
+        if (_drawerOpen)
+        {
+            return;
+        }
+
+        _drawerOpen = true;
+        try
+        {
+            var options = new DialogOptions
+            {
+                Modal = true,
+                PreventDismissOnEscape = false,
+                Width = "360px"
+            };
+
+            await DialogService.ShowDrawerAsync<ContextPanelContent>(options);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ContextPanel] Drawer error: {ex}");
+        }
+        finally
+        {
+            _drawerOpen = false;
+
+            // Đồng bộ: drawer đóng (nút/Escape/dismiss) → xóa trạng thái để không tự mở lại.
+            if (Shell.ContextTitle is not null)
+            {
+                Shell.CloseContextPanel();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Shell.OnChange -= HandleShellChange;
+    }
+}

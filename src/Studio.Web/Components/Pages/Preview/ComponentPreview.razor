@@ -1,0 +1,66 @@
+@page "/preview"
+@inject IWebHostEnvironment Env
+
+<PageTitle>Component Preview</PageTitle>
+
+@if (Env.IsDevelopment())
+{
+    <PageHeader Title="Component Preview"
+                 Description="Trang kiểm tra component (chỉ môi trường Development)." />
+
+    <div class="studio-preview">
+        <section class="studio-preview__section">
+            <h2>Button</h2>
+            <div class="studio-preview__row">
+                <Button Variant="Button.ButtonVariant.Neutral">Neutral</Button>
+                <Button Variant="Button.ButtonVariant.Accent">Accent</Button>
+                <Button Variant="Button.ButtonVariant.Outline">Outline</Button>
+                <Button Variant="Button.ButtonVariant.Stealth">Stealth</Button>
+                <Button Variant="Button.ButtonVariant.Accent" Disabled>Disabled</Button>
+            </div>
+        </section>
+
+        <section class="studio-preview__section">
+            <h2>StatusPill</h2>
+            <div class="studio-preview__row">
+                <StatusPill Variant="StatusPill.StatusVariant.Working" Label="Working" />
+                <StatusPill Variant="StatusPill.StatusVariant.Review" Label="Review" />
+                <StatusPill Variant="StatusPill.StatusVariant.Idle" Label="Idle" />
+                <StatusPill Variant="StatusPill.StatusVariant.Blocked" Label="Blocked" />
+                <StatusPill Variant="StatusPill.StatusVariant.Manual" Label="Manual" />
+            </div>
+        </section>
+
+        <section class="studio-preview__section">
+            <h2>Card + EmptyState</h2>
+            <div class="studio-preview__row">
+                <div style="width: 320px;">
+                    <Card Title="Empty Card" EmptyMessage="Đây là EmptyState khi chưa có dữ liệu." />
+                </div>
+                <div style="width: 320px;">
+                    <Card Title="Card có nội dung">
+                        <p>Nội dung ví dụ bên trong Card.</p>
+                    </Card>
+                </div>
+            </div>
+        </section>
+
+        <section class="studio-preview__section">
+            <h2>Icon</h2>
+            <div class="studio-preview__row">
+                <StudioIcon Name="StudioIcon.StudioIconName.Home" />
+                <StudioIcon Name="StudioIcon.StudioIconName.Folder" />
+                <StudioIcon Name="StudioIcon.StudioIconName.Document" />
+                <StudioIcon Name="StudioIcon.StudioIconName.People" />
+                <StudioIcon Name="StudioIcon.StudioIconName.Settings" />
+                <StudioIcon Name="StudioIcon.StudioIconName.Clock" />
+                <StudioIcon Name="StudioIcon.StudioIconName.Alert" />
+                <StudioIcon Name="StudioIcon.StudioIconName.CheckmarkCircle" />
+            </div>
+        </section>
+    </div>
+}
+else
+{
+    <PageHeader Title="Component Preview" Description="Không khả dụng." />
+}

@@ -1,0 +1,11 @@
+@* Studio primitive. Empty State: icon + mô tả, không dùng số liệu giả. *@
+
+<div class="studio-empty">
+    <StudioIcon Name="StudioIcon.StudioIconName.Document" />
+    <p class="studio-empty__message">@Message</p>
+</div>
+
+@code {
+    [Parameter]
+    public string Message { get; set; } = "Chưa có dữ liệu.";
+}

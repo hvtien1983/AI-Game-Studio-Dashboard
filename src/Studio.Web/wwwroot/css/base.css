@@ -1,0 +1,419 @@
+/* ==========================================================================
+   Base styles — Studio UI Foundation
+   Dùng token từ tokens.css. Không hard-code màu khi đã có token.
+
+   BREAKPOINTS (nguồn: tokens.css --studio-bp-*):
+     tablet 768px | laptop 1024px | desktop 1440px
+   CSS custom properties KHÔNG dùng trực tiếp trong @media/@container,
+   nên các giá trịpx dưới đây phải khớp tokens.css (thống nhất một nguồn).
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+body {
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--studio-bg);
+    color: var(--studio-text);
+    line-height: 1.5;
+}
+
+/* ---------- Focus (S9) ---------- */
+:focus-visible {
+    outline: 2px solid var(--studio-focus);
+    outline-offset: 2px;
+}
+
+/* ---------- Skip link ---------- */
+.studio-skip-link {
+    position: fixed;
+    top: -48px;
+    left: var(--studio-space-4);
+    z-index: 10001;
+    padding: 8px 16px;
+    background: var(--studio-surface);
+    color: var(--studio-text);
+    border: 2px solid var(--studio-focus);
+    border-radius: var(--studio-radius-md);
+    text-decoration: none;
+    transition: top 120ms ease-out;
+}
+
+.studio-skip-link:focus {
+    top: var(--studio-space-4);
+}
+
+/* ---------- Error UI (tokenized) ---------- */
+#blazor-error-ui {
+    background: var(--studio-surface);
+    color: var(--studio-text);
+    border-top: 1px solid var(--studio-control-border);
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+/* ---------- Reconnect modal (tokenized) ---------- */
+#components-reconnect-modal {
+    background-color: var(--studio-surface);
+    color: var(--studio-text);
+    border: 1px solid var(--studio-control-border);
+    width: 20rem;
+    margin: 20vh auto;
+    padding: 2rem;
+    border-radius: var(--studio-radius-lg);
+    box-shadow: 0 3px 6px 2px rgba(0, 0, 0, 0.3);
+}
+
+#components-reconnect-modal button {
+    border: 1px solid var(--studio-control-border);
+    background-color: var(--studio-accent);
+    color: var(--studio-text-on-accent);
+    padding: 6px 24px;
+    border-radius: var(--studio-radius-md);
+    cursor: pointer;
+}
+
+#components-reconnect-modal button:hover {
+    background-color: var(--studio-accent-hover);
+}
+
+.components-rejoining-animation div {
+    border-color: var(--studio-accent);
+}
+
+/* ---------- Control boundaries (WCAG 1.4.11 ≥3:1) ----------
+   Fluent outline button dùng viền nhạt mặc định (không đạt 3:1).
+   Ghi đè CÓ CHỦ ĐÍCH, chỉ cho appearance=outline, dùng token control-border. */
+fluent-button[appearance="outline"] {
+    border-color: var(--studio-control-border);
+}
+
+/* ---------- Skeleton (S3) ---------- */
+/* Fallback: nếu JS interop không gỡ được skeleton (mất kết nối/JS lỗi),
+   skeleton tự ẩn về mặt thị giác sau 12s để ứng dụng không mắc kẹt ở màn hình loading (D2).
+   Dùng opacity/visibility/pointer-events (không display:none) để không phá bố cục;
+   sau khi ẩn, visibility:hidden + pointer-events:none bảo đảm không chặn click/bàn phím. */
+@keyframes studio-skeleton-hide {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+.studio-skeleton {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    background: var(--studio-bg);
+    opacity: 1;
+    visibility: visible;
+    animation: studio-skeleton-hide 0.01s linear 12s forwards;
+}
+
+.studio-skeleton__topbar {
+    height: 56px;
+    background: var(--studio-skeleton);
+    border-bottom: 1px solid var(--studio-border);
+}
+
+.studio-skeleton__body {
+    flex: 1;
+    display: flex;
+}
+
+.studio-skeleton__sidebar {
+    width: 240px;
+    background: var(--studio-skeleton);
+    border-right: 1px solid var(--studio-border);
+}
+
+.studio-skeleton__content {
+    flex: 1;
+    padding: var(--studio-space-6);
+}
+
+.studio-skeleton__line {
+    height: 24px;
+    border-radius: var(--studio-radius-md);
+    background: var(--studio-skeleton);
+    margin-bottom: var(--studio-space-6);
+}
+
+.studio-skeleton__line--title {
+    width: 280px;
+    height: 28px;
+}
+
+.studio-skeleton__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--studio-space-5);
+}
+
+.studio-skeleton__card {
+    height: 160px;
+    border-radius: var(--studio-radius-lg);
+    background: var(--studio-skeleton);
+}
+
+.studio-noscript {
+    position: relative;
+    z-index: 10000;
+    padding: var(--studio-space-4);
+    background: var(--studio-skeleton);
+    color: var(--studio-text);
+    text-align: center;
+}
+
+@media (max-width: 767px) {
+    .studio-skeleton__sidebar { display: none; }
+    .studio-skeleton__grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Shell (S4) ---------- */
+.studio-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--studio-bg);
+}
+
+.studio-shell__body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.studio-shell__main {
+    flex: 1;
+    padding: var(--studio-space-6);
+    overflow: auto;
+    container-type: inline-size;
+}
+
+.studio-sidebar {
+    width: 240px;
+    background: var(--studio-bg-shell);
+    border-right: 1px solid var(--studio-border);
+    transition: width 120ms ease-out;
+}
+
+.studio-shell--collapsed .studio-sidebar {
+    width: 64px;
+}
+
+.studio-shell--collapsed .studio-sidebar__label {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .studio-shell__body { flex-direction: column; }
+    .studio-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--studio-border);
+    }
+}
+
+/* ---------- Topbar ---------- */
+.studio-topbar {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-3);
+    padding: 0 var(--studio-space-4);
+    background: var(--studio-bg-shell);
+    border-bottom: 1px solid var(--studio-border);
+}
+
+.studio-topbar__left,
+.studio-topbar__right {
+    display: flex;
+    align-items: center;
+    gap: var(--studio-space-2);
+}
+
+.studio-topbar__brand {
+    font-weight: 600;
+}
+
+.studio-topbar__theme {
+    display: flex;
+    gap: 4px;
+}
+
+.studio-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--studio-space-2);
+    font-size: 12px;
+    color: var(--studio-text-secondary);
+}
+
+.studio-breadcrumb__current {
+    color: var(--studio-text);
+    font-weight: 600;
+}
+
+/* ---------- Dashboard ---------- */
+.studio-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--studio-space-6);
+}
+
+.studio-dashboard__row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--studio-space-5);
+}
+
+.studio-dashboard__row--primary {
+    grid-template-columns: 7fr 5fr;
+}
+
+@container (max-width: 1024px) {
+    .studio-dashboard__row,
+    .studio-dashboard__row--primary { grid-template-columns: 1fr; }
+}
+
+/* ---------- PageHeader ---------- */
+.studio-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--studio-space-4);
+    margin-bottom: var(--studio-space-6);
+}
+
+.studio-page-header__text h1 {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.studio-page-header__description {
+    margin: 4px 0 0;
+    color: var(--studio-text-secondary);
+}
+
+/* ---------- Panel / Card ---------- */
+.studio-panel {
+    height: 100%;
+}
+
+.studio-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-2);
+    margin-bottom: var(--studio-space-3);
+}
+
+.studio-panel__header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* ---------- EmptyState ---------- */
+.studio-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--studio-space-2);
+    padding: var(--studio-space-6) var(--studio-space-3);
+    color: var(--studio-text-tertiary);
+    text-align: center;
+}
+
+.studio-empty__icon { opacity: 0.6; }
+.studio-empty__message { margin: 0; max-width: 42ch; }
+
+/* ---------- StatusPill ---------- */
+.studio-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ---------- Context Panel ---------- */
+.studio-context__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-space-2);
+}
+
+.studio-context__header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.studio-context__body {
+    margin-top: var(--studio-space-3);
+    color: var(--studio-text-secondary);
+}
+
+/* ---------- Coming Soon placeholder ---------- */
+.studio-coming-soon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--studio-space-2);
+    min-height: 40vh;
+    color: var(--studio-text-tertiary);
+    text-align: center;
+}
+
+/* ---------- Component Preview ---------- */
+.studio-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--studio-space-6);
+}
+
+.studio-preview__section {
+    padding: var(--studio-space-4);
+    border: 1px solid var(--studio-border);
+    border-radius: var(--studio-radius-lg);
+    background: var(--studio-surface);
+}
+
+.studio-preview__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--studio-space-3);
+    align-items: center;
+}

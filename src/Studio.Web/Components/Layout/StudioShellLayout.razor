@@ -1,0 +1,77 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@inject ShellState Shell
+@inject ThemeState Theme
+@implements IDisposable
+
+@* <FluentProviders>
+    <a href="#main-content" class="studio-skip-link">Bỏ qua điều hướng</a>
+    <div class="studio-shell @(Shell.SidebarCollapsed ? "studio-shell--collapsed" : string.Empty)">
+        <TopNavigationBar />
+        <div class="studio-shell__body">
+            <SidebarNavigation />
+            <main id="main-content" class="studio-shell__main">
+                @Body
+            </main>
+        </div>
+    </div>
+    <ContextPanelHost />
+</FluentProviders> *@
+<FluentProviders />
+
+<a href="#main-content" class="studio-skip-link">Bỏ qua điều hướng</a>
+
+<div class="studio-shell @(Shell.SidebarCollapsed ? "studio-shell--collapsed" : string.Empty)">
+    <TopNavigationBar />
+    <div class="studio-shell__body">
+        <SidebarNavigation />
+        <main id="main-content" class="studio-shell__main">
+            @Body
+        </main>
+    </div>
+</div>
+
+<ContextPanelHost />
+@code {
+    protected override void OnInitialized()
+    {
+        Shell.OnChange += HandleShellChange;
+    }
+
+    private void HandleShellChange() => _ = InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // D1: khởi tạo theme đúng một lần (InitializeAsync idempotent), không để lỗi rerender.
+        try
+        {
+            await Theme.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[StudioShell] Theme init error: {ex}");
+        }
+        finally
+        {
+            // D2: luôn gỡ skeleton; nếu JS interop thất bại, skeleton có fallback CSS tự ẩn.
+            try
+            {
+                await JS.InvokeVoidAsync("studioHideSkeleton");
+            }
+            catch (JSException)
+            {
+                // Fallback CSS trong base.css sẽ ẩn skeleton sau một khoảng trễ.
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Shell.OnChange -= HandleShellChange;
+    }
+}

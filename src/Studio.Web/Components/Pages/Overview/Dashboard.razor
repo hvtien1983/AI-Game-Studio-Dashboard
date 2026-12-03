@@ -1,0 +1,38 @@
+@page "/"
+
+<PageTitle>Studio Overview</PageTitle>
+
+<PageHeader Title="Studio Overview"
+             Description="Giám sát vận hành AI Game Studio, trạng thái đội ngũ AI Agent và tiến độ phát triển game.">
+    <Actions>
+        <Button Variant="Button.ButtonVariant.Accent" OnClick="OpenContextPreview">Context Panel</Button>
+    </Actions>
+</PageHeader>
+
+<div class="studio-dashboard">
+    <div class="studio-dashboard__row studio-dashboard__row--primary">
+        <Card Title="AI Team Status" EmptyMessage="Sẽ hiển thị trạng thái hiện tại của từng AI Agent (nguồn: người dùng / Worker, kèm Last Activity).">
+            <Actions>
+                <StatusPill Variant="StatusPill.StatusVariant.Manual" Label="Preview" />
+            </Actions>
+        </Card>
+        <Card Title="Tasks Overview" EmptyMessage="Sẽ hiển thị tổng hợp task theo vòng đời trạng thái và danh sách task cần chú ý." />
+    </div>
+    <div class="studio-dashboard__row">
+        <Card Title="Workflow Activity" EmptyMessage="Sẽ hiển thị các luồng công việc đang chạy hoặc chờ phê duyệt." />
+        <Card Title="Active Projects" EmptyMessage="Sẽ hiển thị các dự án game đang hoạt động và tiến độ." />
+    </div>
+    <div class="studio-dashboard__row">
+        <Card Title="Recent Deliverables" EmptyMessage="Sẽ hiển thị các sản phẩm bàn giao mới nhất và trạng thái phê duyệt." />
+        <Card Title="Recent Activities" EmptyMessage="Sẽ hiển thị dòng sự kiện kiểm toán gần nhất (ai làm gì, trên đối tượng nào, khi nào)." />
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private ShellState Shell { get; set; } = default!;
+
+    private void OpenContextPreview() => Shell.OpenContextPanel(
+        "Context Panel Preview",
+        "Đây là Context Panel dạng drawer (placeholder Giai đoạn 1). Nội dung nghiệp vụ sẽ xuất hiện ở Giai đoạn B.");
+}

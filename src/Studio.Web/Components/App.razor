@@ -1,23 +1,61 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <ResourcePreloader />
-    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
-    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <script>
+        (function () {
+            var d = document.documentElement;
+            try {
+                var t = localStorage.getItem('studio-theme');
+                if (t === 'light' || t === 'dark') {
+                    d.setAttribute('data-theme', t);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    d.setAttribute('data-theme', 'dark');
+                } else {
+                    d.setAttribute('data-theme', 'light');
+                }
+            } catch (e) {
+                d.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="@Assets["css/tokens.css"]" />
+    <link rel="stylesheet" href="@Assets["css/base.css"]" />
     <link rel="stylesheet" href="@Assets["Studio.Web.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <HeadOutlet />
+    <HeadOutlet @rendermode="@(new InteractiveServerRenderMode(prerender: false))" />
 </head>
 
 <body>
-    <Routes />
+    <div id="studio-skeleton" class="studio-skeleton">
+        <div class="studio-skeleton__topbar"></div>
+        <div class="studio-skeleton__body">
+            <div class="studio-skeleton__sidebar"></div>
+            <div class="studio-skeleton__content">
+                <div class="studio-skeleton__line studio-skeleton__line--title"></div>
+                <div class="studio-skeleton__grid">
+                    <div class="studio-skeleton__card"></div>
+                    <div class="studio-skeleton__card"></div>
+                    <div class="studio-skeleton__card"></div>
+                    <div class="studio-skeleton__card"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <noscript>
+        <div class="studio-noscript">
+            Ứng dụng cần JavaScript để hiển thị nội dung tương tác. Vui lòng bật JavaScript trong trình duyệt.
+        </div>
+    </noscript>
+    <Routes @rendermode="@(new InteractiveServerRenderMode(prerender: false))" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["js/studio.js"]"></script>
 </body>
 
 </html>
